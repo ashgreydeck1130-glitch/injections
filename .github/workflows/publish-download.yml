@@ -36,6 +36,8 @@ jobs:
           **SHA-256:** `78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0`
 
           **How to inject:** see `HOW-TO-INJECT.txt` below.
+
+          **Source code:** MIT license. Source is in the repository; `Injections-1.2.0-source.tar.gz` is attached below.
           EOF
           if gh release view v1.2.0 >/dev/null 2>&1; then
             gh release upload v1.2.0 Injections.jar HOW-TO-INJECT.txt --clobber

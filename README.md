@@ -1,11 +1,12 @@
 # Injections
 
-Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or newer. It supports vanilla, Forge, Prism Launcher (vanilla and Forge), and Lunar Client.
+Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or newer. It supports vanilla, Forge, Prism Launcher (vanilla and Forge), and Lunar Client. It is open source under the MIT License.
 
 ## Download
 
 - **[Injections.jar v1.2.0](https://github.com/ashgreydeck1130-glitch/injections/releases/download/v1.2.0/Injections.jar)**
 - How to inject: [`HOW-TO-INJECT.txt`](HOW-TO-INJECT.txt)
+- Source archive: [`Injections-1.2.0-source.tar.gz`](https://github.com/ashgreydeck1130-glitch/injections/releases/download/v1.2.0/Injections-1.2.0-source.tar.gz)
 - File: `Injections.jar`
 - Size: 659,688 bytes (644 KB)
 - SHA-256: `78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0`
@@ -21,6 +22,31 @@ Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or n
 For Lunar Client, the injector adds the agent to Lunar's launch settings. Start Lunar again after INJECT.
 
 Read [`HOW-TO-INJECT.txt`](HOW-TO-INJECT.txt) for the full steps.
+
+## Build from source
+
+You need JDK 8 (`JAVA_HOME` set) and internet access for the first ASM download.
+
+Windows:
+
+```bat
+build.bat
+```
+
+Linux, macOS, or Git Bash:
+
+```bash
+JAVA_HOME=/path/to/jdk8 ./build.sh
+```
+
+The build writes `build/Injections.jar` and `build/agent.jar`. Read [docs/README.md](docs/README.md) for the full technical guide.
+
+## Project layout
+
+- `injector/` — console-first loader, injector window, and launch support
+- `agent/` — in-game agent, ClickGUI, HUD modules, render helpers, and patches
+- `build.sh`, `build.bat` — build scripts
+- `docs/README.md` — full technical documentation
 
 ## What it includes
 
@@ -46,3 +72,7 @@ certutil -hashfile Injections.jar SHA256
 ```
 
 The hash must be `78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0`.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
