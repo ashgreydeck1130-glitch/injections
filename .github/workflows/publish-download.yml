@@ -16,8 +16,8 @@ jobs:
       - name: Verify Injections.jar
         run: |
           set -euo pipefail
-          echo "bfa15ef76ee68ed27cb74a27ce57284a9f2cc514bde3673effcd3d9f0c89826b  Injections.jar" | sha256sum -c -
-          test "$(stat -c%s Injections.jar)" = "660043"
+          echo "09a1d51d461ad4619882b92abfbc5ac921b1bc560fd09e22f05619e1903cec1f  Injections.jar" | sha256sum -c -
+          test "$(stat -c%s Injections.jar)" = "660490"
 
       - name: Update release files
         env:
@@ -31,10 +31,11 @@ jobs:
           - Console-first loader, frameless injector window, ClickGUI, HUD modules, auto sprint, 1.7 animations, and performance patches.
           - Includes obfuscated-name support for the vanilla 1.8.9 client.
           - Fixed a chunk rebuild crash: the renderer finish call now always runs.
+          - Legacy Launcher window JVMs are no longer shown as Minecraft targets.
 
           **File:** `Injections.jar`  
-          **Size:** 660,043 bytes (645 KB)  
-          **SHA-256:** `bfa15ef76ee68ed27cb74a27ce57284a9f2cc514bde3673effcd3d9f0c89826b`
+          **Size:** 660,490 bytes (645 KB)  
+          **SHA-256:** `09a1d51d461ad4619882b92abfbc5ac921b1bc560fd09e22f05619e1903cec1f`
 
           **How to inject:** see `HOW-TO-INJECT.txt` below.
 
