@@ -1,4 +1,4 @@
-name: Publish release download
+name: Publish release files
 
 on:
   workflow_dispatch:
@@ -13,25 +13,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Download and verify Injections.jar
+      - name: Verify Injections.jar
         run: |
           set -euo pipefail
-          curl -fL --retry 5 --retry-delay 5 -o Injections.jar "https://injections-download-bs0rmo.freebuff.site/downloads/Injections.jar"
           echo "78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0  Injections.jar" | sha256sum -c -
           test "$(stat -c%s Injections.jar)" = "659688"
 
-      - name: Commit Injections.jar
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Injections.jar
-          if ! git diff --cached --quiet; then
-            git commit -m "Add Injections.jar 1.2.0 download"
-            git push
-          fi
-
-      - name: Create release and upload asset
+      - name: Update release files
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -47,10 +35,11 @@ jobs:
           **Size:** 659,688 bytes (644 KB)  
           **SHA-256:** `78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0`
 
-          Website: https://injections-download-bs0rmo.freebuff.site
+          **How to inject:** see `HOW-TO-INJECT.txt` below.
           EOF
           if gh release view v1.2.0 >/dev/null 2>&1; then
-            gh release upload v1.2.0 Injections.jar --clobber
+            gh release upload v1.2.0 Injections.jar HOW-TO-INJECT.txt --clobber
+            gh release edit v1.2.0 --notes-file "$RUNNER_TEMP/notes.md"
           else
-            gh release create v1.2.0 Injections.jar --title "Injections 1.2.0" --notes-file "$RUNNER_TEMP/notes.md" --latest
+            gh release create v1.2.0 Injections.jar HOW-TO-INJECT.txt --title "Injections 1.2.0" --notes-file "$RUNNER_TEMP/notes.md" --latest
           fi

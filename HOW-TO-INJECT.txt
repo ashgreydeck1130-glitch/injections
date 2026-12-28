@@ -1,0 +1,54 @@
+INJECTIONS 1.2.0 - HOW TO INJECT
+================================
+
+WHAT YOU NEED
+- Java 8 or newer
+- Minecraft 1.8.9
+- Injections.jar
+
+STEP 1 - START MINECRAFT 1.8.9
+Start Minecraft 1.8.9 (vanilla, Forge, Prism Launcher, or Lunar Client).
+Leave the game open at the main menu. Do not join a server yet.
+
+STEP 2 - START INJECTIONS
+
+Option A - Terminal (auto inject):
+1. Open a terminal (Command Prompt or PowerShell on Windows, Terminal on macOS or Linux) in the folder that holds Injections.jar.
+2. Run this command:
+
+   java -jar Injections.jar
+
+3. The console loader scans Java processes. It finds Minecraft 1.8.9 and injects it on its own.
+   Keep the terminal open until the injection is complete.
+
+Option B - Window (manual inject):
+1. Double-click Injections.jar.
+2. Select your Minecraft 1.8.9 target in the window. It shows as:
+   - Minecraft 1.8.9 | PID n
+   - Prism Launcher 1.8.9 | PID n
+   - Lunar Client 1.8.9 | PID n
+3. Click INJECT and wait for the console to say the injection is complete.
+   If no target is listed, start Minecraft 1.8.9 first, then click refresh.
+
+PRISM LAUNCHER
+1. Start your 1.8.9 instance (vanilla or Forge).
+2. Run Injections.jar and pick "Prism Launcher 1.8.9 | PID n".
+3. Click INJECT. Prism settings are not changed.
+
+LUNAR CLIENT
+1. Start Lunar Client 1.8.9.
+2. Run Injections.jar and pick "Lunar Client 1.8.9 | PID n".
+3. Click INJECT. The injector stops Lunar, adds its agent to Lunar's launch settings, and finishes.
+4. Start Lunar Client 1.8.9 again. The agent loads when Lunar starts.
+
+STEP 3 - OPEN THE MENU IN GAME
+Press RIGHT SHIFT to open or close the ClickGUI.
+It opens only when no other screen is open. Close chat, inventory, or menus first.
+Use the MODULES tab to turn features on or off.
+
+IF IT DOES NOT WORK
+- Start Minecraft 1.8.9 before you run Injections.jar.
+- Make sure the game is version 1.8.9, not another version.
+- Make sure Java 8 or newer is installed. On a 64-bit PC, use 64-bit Java 8 or newer.
+- Pick the target again and click RETRY after the game is fully loaded.
+- Read the last line in the injector console. It says why a Java process was skipped.

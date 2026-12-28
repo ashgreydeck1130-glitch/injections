@@ -5,10 +5,10 @@ Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or n
 ## Download
 
 - **[Injections.jar v1.2.0](https://github.com/ashgreydeck1130-glitch/injections/releases/download/v1.2.0/Injections.jar)**
+- How to inject: [`HOW-TO-INJECT.txt`](HOW-TO-INJECT.txt)
 - File: `Injections.jar`
 - Size: 659,688 bytes (644 KB)
 - SHA-256: `78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0`
-- Website and full guide: [injections-download-bs0rmo.freebuff.site](https://injections-download-bs0rmo.freebuff.site)
 
 ## Run
 
@@ -19,6 +19,8 @@ Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or n
 5. Press **RIGHT SHIFT** in game to open or close the ClickGUI.
 
 For Lunar Client, the injector adds the agent to Lunar's launch settings. Start Lunar again after INJECT.
+
+Read [`HOW-TO-INJECT.txt`](HOW-TO-INJECT.txt) for the full steps.
 
 ## What it includes
 
