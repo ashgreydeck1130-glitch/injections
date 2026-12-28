@@ -16,8 +16,8 @@ jobs:
       - name: Verify Injections.jar
         run: |
           set -euo pipefail
-          echo "78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0  Injections.jar" | sha256sum -c -
-          test "$(stat -c%s Injections.jar)" = "659688"
+          echo "120ab26e1941f5d26872685af4fd49172a50fa2ea508302e48cc94b6dd5d074a  Injections.jar" | sha256sum -c -
+          test "$(stat -c%s Injections.jar)" = "661170"
 
       - name: Update release files
         env:
@@ -27,13 +27,13 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<'EOF'
           Injections 1.2.0 for Minecraft 1.8.9 on Java 8 or newer.
 
-          - Supports vanilla, Forge, Prism Launcher (vanilla and Forge), and Lunar Client.
+          - Supports vanilla, Forge, Prism Launcher (vanilla and Forge), Legacy Launcher, and Lunar Client.
           - Console-first loader, frameless injector window, ClickGUI, HUD modules, auto sprint, 1.7 animations, and performance patches.
           - Includes obfuscated-name support for the vanilla 1.8.9 client.
 
           **File:** `Injections.jar`  
-          **Size:** 659,688 bytes (644 KB)  
-          **SHA-256:** `78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0`
+          **Size:** 661,170 bytes (646 KB)  
+          **SHA-256:** `120ab26e1941f5d26872685af4fd49172a50fa2ea508302e48cc94b6dd5d074a`
 
           **How to inject:** see `HOW-TO-INJECT.txt` below.
 
