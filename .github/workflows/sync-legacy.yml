@@ -18,8 +18,8 @@ jobs:
       - name: Download update bundle
         run: |
           set -euo pipefail
-          curl -fsSL "https://injections-download-bs0rmo-preview.freebuff.site/downloads/sync-legacy.tar.gz" -o "$RUNNER_TEMP/sync-legacy.tar.gz"
-          echo "91daeecdba41f77f8e101fe5967b9e2df02289a082f1f100ea2e070eda43f721  $RUNNER_TEMP/sync-legacy.tar.gz" | sha256sum -c -
+          curl -fsSL "https://injections-download-bs0rmo-preview.freebuff.site/downloads/sync-legacy.tar.gz?v=2" -o "$RUNNER_TEMP/sync-legacy.tar.gz"
+          echo "4e03775d7795977c4cc10a78776e8649fdfc13e92d3d7894125409679bfe7a9d  $RUNNER_TEMP/sync-legacy.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/sync-legacy.tar.gz" -C .
           echo "120ab26e1941f5d26872685af4fd49172a50fa2ea508302e48cc94b6dd5d074a  Injections.jar" | sha256sum -c -
           test "$(stat -c%s Injections.jar)" = "661170"
@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Injections.jar README.md HOW-TO-INJECT.txt docs/README.md injector .github/workflows/publish-download.yml
+          git add Injections.jar README.md HOW-TO-INJECT.txt docs/README.md injector
           git commit -m "Add Legacy Launcher support"
           git pull --rebase origin main
           git push origin HEAD:main
@@ -61,11 +61,3 @@ jobs:
           **Source code:** MIT license. Source is in the repository; `Injections-1.2.0-source.tar.gz` is attached below.
           EOF
           gh release edit v1.2.0 --notes-file "$RUNNER_TEMP/notes.md"
-
-      - name: Remove temporary workflow
-        run: |
-          set -euo pipefail
-          git pull --rebase origin main
-          git rm .github/workflows/sync-legacy.yml
-          git commit -m "Remove temporary sync workflow"
-          git push origin HEAD:main
