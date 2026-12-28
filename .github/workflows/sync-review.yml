@@ -1,0 +1,66 @@
+name: Sync Legacy Launcher review fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download update bundle
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://injections-download-bs0rmo-preview.freebuff.site/downloads/sync-review.tar.gz?v=1" -o "$RUNNER_TEMP/sync-review.tar.gz"
+          echo "513641732d5b80cc389605ca79f6cefc3e339b9a1dbbfd296690ef8f72ce2f2e  $RUNNER_TEMP/sync-review.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/sync-review.tar.gz" -C .
+          echo "09a1d51d461ad4619882b92abfbc5ac921b1bc560fd09e22f05619e1903cec1f  Injections.jar" | sha256sum -c -
+          test "$(stat -c%s Injections.jar)" = "660490"
+          chmod +x build.sh
+          git diff --stat
+          git status --short
+
+      - name: Commit source and docs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Injections.jar README.md HOW-TO-INJECT.txt docs/README.md agent/src/main/java/ai/injections/agent/patch/ChunkPatch.java agent/src/main/java/ai/injections/agent/Runtime.java injector/src/main/java/ai/injections/core/Attacher.java
+          git commit -m "Fix Legacy Launcher window detection"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Publish release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/srcpkg"
+          cp -a .gitignore build.sh build.bat agent injector LICENSE docs "$RUNNER_TEMP/srcpkg/"
+          tar -czf "$RUNNER_TEMP/Injections-1.2.0-source.tar.gz" -C "$RUNNER_TEMP/srcpkg" .
+          gh release upload v1.2.0 Injections.jar HOW-TO-INJECT.txt "$RUNNER_TEMP/Injections-1.2.0-source.tar.gz" --clobber
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          Injections 1.2.0 for Minecraft 1.8.9 on Java 8 or newer.
+
+          - Supports vanilla, Forge, Prism Launcher (vanilla and Forge), Legacy Launcher, and Lunar Client.
+          - Console-first loader, frameless injector window, ClickGUI, HUD modules, auto sprint, 1.7 animations, and performance patches.
+          - Includes obfuscated-name support for the vanilla 1.8.9 client.
+          - Fixed a chunk rebuild crash: the renderer finish call now always runs.
+          - Legacy Launcher window JVMs are no longer shown as Minecraft targets.
+
+          **File:** `Injections.jar`  
+          **Size:** 660,490 bytes (645 KB)  
+          **SHA-256:** `09a1d51d461ad4619882b92abfbc5ac921b1bc560fd09e22f05619e1903cec1f`
+
+          **How to inject:** see `HOW-TO-INJECT.txt` below.
+
+          **Source code:** MIT license. Source is in the repository; `Injections-1.2.0-source.tar.gz` is attached below.
+          EOF
+          gh release edit v1.2.0 --notes-file "$RUNNER_TEMP/notes.md"
