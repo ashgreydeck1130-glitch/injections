@@ -18,7 +18,14 @@ jobs:
       - name: Download update bundle
         run: |
           set -euo pipefail
-          curl -fsSL "https://injections-download-bs0rmo-preview.freebuff.site/downloads/sync-review.tar.gz?v=1" -o "$RUNNER_TEMP/sync-review.tar.gz"
+          ok=0
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            code=$(curl -sSL -o "$RUNNER_TEMP/sync-review.tar.gz" -w '%{http_code}' "https://injections-download-bs0rmo-preview.freebuff.site/downloads/sync-review.tar.gz?v=2" || true)
+            echo "attempt $i: HTTP $code"
+            if [ "$code" = "200" ]; then ok=1; break; fi
+            sleep 6
+          done
+          test "$ok" = "1"
           echo "513641732d5b80cc389605ca79f6cefc3e339b9a1dbbfd296690ef8f72ce2f2e  $RUNNER_TEMP/sync-review.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/sync-review.tar.gz" -C .
           echo "09a1d51d461ad4619882b92abfbc5ac921b1bc560fd09e22f05619e1903cec1f  Injections.jar" | sha256sum -c -
