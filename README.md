@@ -8,8 +8,8 @@ Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or n
 - How to inject: [`HOW-TO-INJECT.txt`](HOW-TO-INJECT.txt)
 - Source archive: [`Injections-1.2.0-source.tar.gz`](https://github.com/ashgreydeck1130-glitch/injections/releases/download/v1.2.0/Injections-1.2.0-source.tar.gz)
 - File: `Injections.jar`
-- Size: 661,170 bytes (646 KB)
-- SHA-256: `120ab26e1941f5d26872685af4fd49172a50fa2ea508302e48cc94b6dd5d074a`
+- Size: 660,043 bytes (645 KB)
+- SHA-256: `bfa15ef76ee68ed27cb74a27ce57284a9f2cc514bde3673effcd3d9f0c89826b`
 
 ## Run
 
@@ -73,7 +73,7 @@ Windows:
 certutil -hashfile Injections.jar SHA256
 ```
 
-The hash must be `120ab26e1941f5d26872685af4fd49172a50fa2ea508302e48cc94b6dd5d074a`.
+The hash must be `bfa15ef76ee68ed27cb74a27ce57284a9f2cc514bde3673effcd3d9f0c89826b`.
 
 ## License
 

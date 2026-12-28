@@ -429,39 +429,6 @@ public final class Runtime {
         return null;
     }
 
-    public static boolean shouldSkipChunkLayer(Object layer, Object worldRenderer, Object compiledChunk) {
-        if (!perfActive()) {
-            return false;
-        }
-        try {
-            GameBindings b = bindings;
-            if (b == null || layer == null) {
-                return false;
-            }
-            if (compiledChunk != null) {
-                Method m = b.compiledChunkIsEmptyMethod(compiledChunk.getClass());
-                if (m != null) {
-                    Object empty = m.invoke(compiledChunk, layer);
-                    if (empty instanceof Boolean && ((Boolean) empty).booleanValue()) {
-                        return true;
-                    }
-                }
-            }
-            if (worldRenderer != null) {
-                Method m = b.vertexCountMethod(worldRenderer.getClass());
-                if (m != null) {
-                    Object count = m.invoke(worldRenderer);
-                    if (count instanceof Number && ((Number) count).intValue() <= 0) {
-                        return true;
-                    }
-                }
-            }
-        } catch (Throwable t) {
-            logOnce("hook.chunk.skip", t);
-        }
-        return false;
-    }
-
     // ------------------------------------------------------------------
     // ItemRendererPatch (1.7 animations)
     // ------------------------------------------------------------------
@@ -870,7 +837,6 @@ public final class Runtime {
         private Class<?> glClass;
         private Class<?> itemClass;
         private Class<?> itemStackClass;
-        private Class<?> enumBlockLayerClass;
         private Class<?> tessellatorClass;
         private Class<?> fishingRodClass;
         private Class<?> cameraInterface;
@@ -1703,7 +1669,6 @@ public final class Runtime {
                 if (cls == null || !cls.isEnum()) {
                     return null;
                 }
-                enumBlockLayerClass = cls;
                 blockLayers = cls.getEnumConstants();
                 return blockLayers;
             } catch (Throwable t) {
@@ -1739,31 +1704,6 @@ public final class Runtime {
                 logOnce("bind.chunk.tess", t);
             }
             return reusableTessellator;
-        }
-
-        Method compiledChunkIsEmptyMethod(Class<?> cls) {
-            String key = "chunkEmpty@" + cls.getName();
-            if (methodCache.containsKey(key)) {
-                return methodCache.get(key);
-            }
-            Method m = namedMethod(cls, new String[]{"isLayerEmpty", "func_178491_b"}, boolean.class,
-                    enumBlockLayerClass != null ? enumBlockLayerClass : Object.class);
-            if (m != null) {
-                methodCache.put(key, m);
-            }
-            return m;
-        }
-
-        Method vertexCountMethod(Class<?> cls) {
-            String key = "vertexCount@" + cls.getName();
-            if (methodCache.containsKey(key)) {
-                return methodCache.get(key);
-            }
-            Method m = namedMethod(cls, new String[]{"getVertexCount", "func_178989_h", "func_179014_c"}, int.class);
-            if (m != null) {
-                methodCache.put(key, m);
-            }
-            return m;
         }
 
         Method cameraFrustumMethod(Class<?> cls) {

@@ -163,7 +163,7 @@ Live toggle state, HUD anchors, and the ClickGUI window position persist to `%AP
 | `SprintPatch` | `Minecraft.runTick` | drives the enabled-module tick (auto sprint) |
 | `FrameratePatch` | `Minecraft.runGameLoop` | at returns after the frame counter block: `limitFramerate = 260`, invalidate GL cache once per frame |
 | `GlStatePatch` | `org.lwjgl.opengl.GL11` | per-thread int cache in front of `glBindTexture`, `glEnable`, `glDisable`, `glBlendFunc`; early return on redundant values |
-| `ChunkPatch` | `RenderChunk.rebuildChunk` / `postRenderBlocks` | cached `EnumWorldBlockLayer.values()` array (hoisted loop bound), reusable `Tessellator` instance, skip empty layers |
+| `ChunkPatch` | `RenderChunk.rebuildChunk` | cached `EnumWorldBlockLayer.values()` array (hoisted loop bound), reusable `Tessellator` instance. `postRenderBlocks` stays untouched so it always calls `WorldRenderer.e()` and clears the building flag. |
 | `EntityCullPatch` | `RenderGlobal.renderEntities` | frustum skip before `renderEntitySimple` reaches `doRender` |
 | `ItemRendererPatch` | `ItemRenderer` | 1.7 animations, dispatched by name + descriptor with shape fallbacks |
 

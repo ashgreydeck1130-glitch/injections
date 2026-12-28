@@ -17,8 +17,11 @@ import org.objectweb.asm.tree.TypeInsnNode;
  * RenderChunk.rebuildChunk performance patch:
  *  - EnumWorldBlockLayer.values() is replaced by a cached array, so the loop bound is hoisted
  *    and no enum array clone happens per rebuild;
- *  - any Tessellator.getInstance() inside rebuildChunk is routed through one reusable instance;
- *  - empty layers are skipped at the entry of postRenderBlocks.
+ *  - any Tessellator.getInstance() inside rebuildChunk is routed through one reusable instance.
+ *
+ * postRenderBlocks is never skipped: it must still call WorldRenderer.e() so the renderer
+ * stops building. Skipping it leaves the building flag set and the next rebuild throws
+ * IllegalStateException("Already building!").
  */
 public final class ChunkPatch implements TransformerRegistry.Patch {
     public static final String TARGET = "net/minecraft/client/renderer/chunk/RenderChunk";
@@ -53,27 +56,8 @@ public final class ChunkPatch implements TransformerRegistry.Patch {
             changed |= reuseTessellator(rebuild);
         }
 
-        MethodNode post = TransformerRegistry.Hooks.findMethod(classNode,
-                new String[]{"postRenderBlocks", "func_178584_a"},
-                "(Lnet/minecraft/util/EnumWorldBlockLayer;FFFLnet/minecraft/client/renderer/WorldRenderer;Lnet/minecraft/client/renderer/chunk/CompiledChunk;)V");
-        if (post == null) {
-            // Descriptor can vary with Forge access transformers; match by name and (layer...) signature.
-            post = findPostRenderBlocks(classNode);
-        }
-        if (post != null) {
-            InsnList call = TransformerRegistry.Hooks.concat(
-                    TransformerRegistry.Hooks.load(Opcodes.ALOAD, 1),
-                    TransformerRegistry.Hooks.load(Opcodes.ALOAD, 5),
-                    TransformerRegistry.Hooks.load(Opcodes.ALOAD, 6),
-                    TransformerRegistry.Hooks.invokeRuntime("shouldSkipChunkLayer",
-                            "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z"));
-            TransformerRegistry.Hooks.injectBooleanSkipAtEntry(post, call);
-            changed = true;
-        } else {
-            AgentLog.once("patch.chunk.post", "ChunkPatch: postRenderBlocks not found in " + className);
-        }
         if (changed) {
-            AgentLog.info("ChunkPatch: applied to " + className + " (hoisted layer bound, reusable buffer, empty-layer skip)");
+            AgentLog.info("ChunkPatch: applied to " + className + " (hoisted layer bound, reusable buffer)");
         }
         return changed;
     }
@@ -140,14 +124,4 @@ public final class ChunkPatch implements TransformerRegistry.Patch {
         return replaced > 0;
     }
 
-    private static MethodNode findPostRenderBlocks(ClassNode classNode) {
-        for (MethodNode method : classNode.methods) {
-            String desc = TransformerRegistry.Hooks.descToMcp(method.desc);
-            if (desc.startsWith("(Lnet/minecraft/util/EnumWorldBlockLayer;FFF")
-                    && desc.endsWith("CompiledChunk;)V") && desc.split(";").length >= 3) {
-                return method;
-            }
-        }
-        return null;
-    }
 }
