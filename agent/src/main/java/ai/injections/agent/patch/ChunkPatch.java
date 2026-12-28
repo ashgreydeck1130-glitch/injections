@@ -26,7 +26,6 @@ import org.objectweb.asm.tree.TypeInsnNode;
 public final class ChunkPatch implements TransformerRegistry.Patch {
     public static final String TARGET = "net/minecraft/client/renderer/chunk/RenderChunk";
     private static final String LAYERS = "net/minecraft/util/EnumWorldBlockLayer";
-    private static final String LAYERS_DESC = "[L" + LAYERS + ";";
 
     @Override
     public String id() {

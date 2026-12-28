@@ -269,7 +269,10 @@ public final class Attacher {
         // Use only Prism's --version token: instance paths and names may contain "1.8.9".
         boolean version189 = contains189(cmd) || contains189(cp) || contains189(disp)
                 || contains189(prismVersion) || propertiesMention189(properties);
-        boolean minecraft = looksLikeMinecraft(combined, launchCmd, version189, properties);
+        // The Legacy Launcher window accepts --version and --username as its own options, so
+        // exclude the launcher JVMs before the generic launcher-argument rules run.
+        boolean minecraft = !looksLikeLegacyLauncherWindow(command, displayName, properties)
+                && looksLikeMinecraft(combined, launchCmd, version189, properties);
         boolean javaOk = isJava8Plus(javaVersion);
         String summary;
         if (!minecraft) {
@@ -502,6 +505,61 @@ public final class Attacher {
         String all = lower(command) + "\n" + lower(classPath) + "\n" + lower(displayName);
         return all.contains("legacylauncher") || all.contains(".tlauncher")
                 || all.contains("mojang_jre");
+    }
+
+    /**
+     * True when the JVM is the Legacy Launcher window itself, not a Minecraft game. The
+     * bootstrap runs as java -jar ...\.tlauncher\bin\legacy.jar and its child launcher JVM
+     * runs PropertiesLauncher with -Dloader.main=net.legacylauncher.bootstrap.Bootstrap.
+     * Both accept --version and --username as launcher options, so neither is a game target.
+     */
+    public static boolean looksLikeLegacyLauncherWindow(String command, String displayName,
+                                                        Properties properties) {
+        String cmd = lower(command).trim();
+        String disp = lower(displayName).trim();
+        if (cmd.startsWith("net.legacylauncher.") || cmd.startsWith("ru.turikhay.tlauncher.")
+                || disp.startsWith("net.legacylauncher.") || disp.startsWith("ru.turikhay.tlauncher.")) {
+            return true;
+        }
+        String loaderMain = lower(property(properties, "loader.main")).trim();
+        if (loaderMain.startsWith("net.legacylauncher.") || loaderMain.startsWith("ru.turikhay.tlauncher.")) {
+            return true;
+        }
+        return isLauncherJarLaunch(cmd);
+    }
+
+    /** True for `java -jar <Legacy Launcher bootstrap jar>` (sun.java.command starts with the jar). */
+    private static boolean isLauncherJarLaunch(String commandLower) {
+        String cmd = commandLower == null ? "" : commandLower.trim();
+        if (cmd.startsWith("\"")) {
+            cmd = cmd.substring(1);
+        }
+        int end = -1;
+        int from = 0;
+        while (true) {
+            int idx = cmd.indexOf(".jar", from);
+            if (idx < 0) {
+                return false;
+            }
+            int after = idx + 4;
+            if (after < cmd.length() && cmd.charAt(after) == '"') {
+                after++;
+            }
+            if (after == cmd.length() || Character.isWhitespace(cmd.charAt(after))) {
+                end = idx + 4;
+                break;
+            }
+            from = idx + 4;
+        }
+        String path = cmd.substring(0, end);
+        // A class launch followed by options is not a -jar launch.
+        if (path.contains(" --")) {
+            return false;
+        }
+        String name = path.substring(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
+        return path.contains(".tlauncher")
+                || "legacy.jar".equals(name) || "legacy_beta.jar".equals(name)
+                || "tlauncher.jar".equals(name) || "legacylauncher.jar".equals(name);
     }
 
     /** Extra runtime hint when the injector itself is 32-bit on 64-bit Windows. */

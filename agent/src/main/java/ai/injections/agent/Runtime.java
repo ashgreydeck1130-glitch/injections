@@ -404,6 +404,7 @@ public final class Runtime {
     // ChunkPatch
     // ------------------------------------------------------------------
 
+    /** Cached EnumWorldBlockLayer.values() array; avoids the array clone on every rebuild. */
     public static Object[] getWorldBlockLayers() {
         try {
             GameBindings b = bindings;
@@ -416,7 +417,7 @@ public final class Runtime {
         return null;
     }
 
-    /** Postpones GETSTATIC values() clone allocation; loop bound is cached in the array. */
+    /** Cached Tessellator.getInstance() result; avoids repeated lookups during rebuilds. */
     public static Object getReusableTessellator() {
         try {
             GameBindings b = bindings;

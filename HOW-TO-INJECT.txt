@@ -39,8 +39,9 @@ PRISM LAUNCHER
 LEGACY LAUNCHER
 1. Start your 1.8.9 version (vanilla or Forge).
 2. Run Injections.jar and pick "Legacy Launcher 1.8.9 | PID n".
-   With a custom Java and game folder, it can show as "Minecraft 1.8.9 | PID n".
+   A wrapped or renamed launch can show as "Minecraft 1.8.9 | PID n".
    Pick it and click INJECT. Legacy Launcher settings are not changed.
+   The Legacy Launcher window itself is skipped and not listed.
 3. Injections attaches live with the normal pipeline.
 
 LUNAR CLIENT

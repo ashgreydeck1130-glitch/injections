@@ -8,8 +8,8 @@ Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or n
 - How to inject: [`HOW-TO-INJECT.txt`](HOW-TO-INJECT.txt)
 - Source archive: [`Injections-1.2.0-source.tar.gz`](https://github.com/ashgreydeck1130-glitch/injections/releases/download/v1.2.0/Injections-1.2.0-source.tar.gz)
 - File: `Injections.jar`
-- Size: 660,043 bytes (645 KB)
-- SHA-256: `bfa15ef76ee68ed27cb74a27ce57284a9f2cc514bde3673effcd3d9f0c89826b`
+- Size: 660,490 bytes (645 KB)
+- SHA-256: `09a1d51d461ad4619882b92abfbc5ac921b1bc560fd09e22f05619e1903cec1f`
 
 ## Run
 
@@ -19,7 +19,7 @@ Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or n
 4. The loader scans for Minecraft 1.8.9 and injects it. Without a terminal, pick the target in the window and press **INJECT**.
 5. Press **RIGHT SHIFT** in game to open or close the ClickGUI.
 
-Legacy Launcher 1.8.9 attaches live. On Java 9+ it shows as `Legacy Launcher 1.8.9 | PID n`; with a custom Java and game folder it can show as `Minecraft 1.8.9 | PID n`, and live attach still works.
+Legacy Launcher 1.8.9 attaches live and shows as `Legacy Launcher 1.8.9 | PID n` on Java 8 and Java 9+; a wrapped or renamed launch can show as `Minecraft 1.8.9 | PID n`, and live attach still works. The Legacy Launcher window itself is skipped and not listed.
 
 For Lunar Client, the injector adds the agent to Lunar's launch settings. Start Lunar again after INJECT.
 
@@ -73,7 +73,7 @@ Windows:
 certutil -hashfile Injections.jar SHA256
 ```
 
-The hash must be `bfa15ef76ee68ed27cb74a27ce57284a9f2cc514bde3673effcd3d9f0c89826b`.
+The hash must be `09a1d51d461ad4619882b92abfbc5ac921b1bc560fd09e22f05619e1903cec1f`.
 
 ## License
 
