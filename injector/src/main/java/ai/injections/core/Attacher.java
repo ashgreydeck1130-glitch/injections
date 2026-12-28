@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
+import java.io.Reader;
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -249,8 +250,9 @@ public final class Attacher {
     }
 
     /**
-     * Accepts Minecraft 1.8.9 launched by vanilla, Forge/LaunchWrapper, Prism Launcher, or a
-     * third-party wrapper. Java 8 or newer is accepted for the game and for the injector.
+     * Accepts Minecraft 1.8.9 launched by vanilla, Forge/LaunchWrapper, Prism Launcher,
+     * Legacy Launcher, or a third-party wrapper. Java 8 or newer is accepted for the game
+     * and for the injector.
      */
     public static Compatibility evaluate(String javaVersion, String command, String classPath,
                                          String displayName, Properties properties) {
@@ -309,6 +311,9 @@ public final class Attacher {
             return true;
         }
         if (properties != null) {
+            if (!property(properties, "ll.emu").trim().isEmpty()) {
+                return true;
+            }
             for (String key : properties.stringPropertyNames()) {
                 String k = lower(key);
                 if (k.contains("minecraft") || k.contains("lunar") || k.contains("badlion") || k.contains("fml")) {
@@ -468,6 +473,35 @@ public final class Attacher {
     /** Prism instance name from the game JVM properties, or "" when it is not set. */
     public static String prismInstanceName(Properties properties) {
         return property(properties, "org.prismlauncher.instance.name").trim();
+    }
+
+    /**
+     * True when the game JVM was started by Legacy Launcher (llaun.ch, formerly TL Legacy).
+     * Legacy Launcher marks Java 9+ launches with ll.emu, keeps its JREs and game folders
+     * under .tlauncher, and uses the old-Mojang compatibility brand for 1.8.9.
+     */
+    public static boolean looksLikeLegacyLauncher(Properties properties, String command,
+                                                  String classPath, String displayName) {
+        if (properties != null) {
+            if (!property(properties, "ll.emu").trim().isEmpty()) {
+                return true;
+            }
+            String brand = lower(property(properties, "minecraft.launcher.brand")).trim();
+            String launcherVersion = lower(property(properties, "minecraft.launcher.version")).trim();
+            if (brand.contains("legacylauncher") || (brand.contains("legacy") && brand.contains("launcher"))) {
+                return true;
+            }
+            if ("java-minecraft-launcher".equals(brand) && "1.6.84-j".equals(launcherVersion)) {
+                return true;
+            }
+            String javaHome = lower(property(properties, "java.home"));
+            if (javaHome.contains(".tlauncher") || javaHome.contains("mojang_jre")) {
+                return true;
+            }
+        }
+        String all = lower(command) + "\n" + lower(classPath) + "\n" + lower(displayName);
+        return all.contains("legacylauncher") || all.contains(".tlauncher")
+                || all.contains("mojang_jre");
     }
 
     /** Extra runtime hint when the injector itself is 32-bit on 64-bit Windows. */
@@ -964,6 +998,23 @@ public final class Attacher {
         for (File root : prismRoots) {
             addPrismRuntimes(runtimes, root);
         }
+        // Legacy Launcher keeps JREs under %APPDATA%\.tlauncher\<branch>\Minecraft\jre,
+        // and older builds under %APPDATA%\.tlauncher\mojang_jre.
+        List<File> legacyRoots = new ArrayList<File>();
+        if (appData != null && !appData.trim().isEmpty()) {
+            addRoot(legacyRoots, new File(appData, ".tlauncher"));
+        }
+        if (localAppData != null && !localAppData.trim().isEmpty()) {
+            addRoot(legacyRoots, new File(localAppData, ".tlauncher"));
+        }
+        if (!userHome.isEmpty()) {
+            addRoot(legacyRoots, new File(userHome, ".tlauncher"));
+            addRoot(legacyRoots, new File(userHome, "Library" + File.separator + "Application Support"
+                    + File.separator + "tlauncher"));
+        }
+        for (File root : legacyRoots) {
+            addLegacyLauncherRuntimes(runtimes, root);
+        }
         // Java 8 JDK and JRE installs: %JAVA_HOME%, Oracle, Adoptium, Zulu, Corretto, and more.
         List<File> roots = new ArrayList<File>();
         addRoot(roots, System.getenv("ProgramFiles"));
@@ -1088,6 +1139,69 @@ public final class Attacher {
                 addJavaPathsFromIni(runtimes, new File(instance, "instance.cfg"), dataRoot);
             }
         }
+    }
+
+    /**
+     * Collects Legacy Launcher Java 8 runtimes from one .tlauncher data folder. Supports
+     * installed branches (<branch>/Minecraft/jre), older mojang_jre layouts, and the
+     * configured minecraft.jre.dir / minecraft.jre.custom.path values.
+     */
+    private static void addLegacyLauncherRuntimes(List<File> runtimes, File tlauncherRoot) {
+        if (tlauncherRoot == null) {
+            return;
+        }
+        addNestedRuntimes(runtimes, new File(tlauncherRoot, "mojang_jre"), 3);
+        File[] children = tlauncherRoot.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                if (!child.isDirectory()) {
+                    continue;
+                }
+                File minecraft = new File(child, "Minecraft");
+                if (minecraft.isDirectory()) {
+                    addNestedRuntimes(runtimes, new File(minecraft, "jre"), 3);
+                    addLegacyLauncherProperties(runtimes, new File(minecraft, "tl.properties"), minecraft);
+                }
+            }
+        }
+        addLegacyLauncherProperties(runtimes, new File(tlauncherRoot, "legacy.properties"), tlauncherRoot);
+        addLegacyLauncherProperties(runtimes, new File(tlauncherRoot, "tl.properties"), tlauncherRoot);
+    }
+
+    /** Reads Legacy Launcher Java locations from its properties file. */
+    private static void addLegacyLauncherProperties(List<File> runtimes, File file, File baseDir) {
+        if (file == null || !file.isFile()) {
+            return;
+        }
+        Properties properties = new Properties();
+        try (Reader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
+            properties.load(reader);
+        } catch (Throwable ignored) {
+            // Config parsing is best-effort; the standard locations are still checked.
+            return;
+        }
+        String jreDir = properties.getProperty("minecraft.jre.dir", "").trim();
+        if (!jreDir.isEmpty()) {
+            addNestedRuntimes(runtimes, resolveLauncherPath(jreDir, baseDir), 3);
+        }
+        String custom = properties.getProperty("minecraft.jre.custom.path", "").trim();
+        if (!custom.isEmpty()) {
+            File exe = resolveLauncherPath(custom, baseDir);
+            File bin = exe.getParentFile();
+            addRuntimeLayout(runtimes, bin == null ? null : bin.getParentFile());
+        }
+    }
+
+    private static File resolveLauncherPath(String value, File baseDir) {
+        String path = value == null ? "" : value.trim();
+        if (path.length() >= 2 && path.startsWith("\"") && path.endsWith("\"")) {
+            path = path.substring(1, path.length() - 1).trim();
+        }
+        File file = new File(path);
+        if (!file.isAbsolute() && baseDir != null) {
+            file = new File(baseDir, path);
+        }
+        return file.toPath().normalize().toFile();
     }
 
     /** Reads JavaPath and JavaDir entries from a Prism INI file (QSettings format). */

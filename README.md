@@ -1,6 +1,6 @@
 # Injections
 
-Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or newer. It supports vanilla, Forge, Prism Launcher (vanilla and Forge), and Lunar Client. It is open source under the MIT License.
+Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or newer. It supports vanilla, Forge, Prism Launcher (vanilla and Forge), Legacy Launcher, and Lunar Client. It is open source under the MIT License.
 
 ## Download
 
@@ -8,16 +8,18 @@ Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or n
 - How to inject: [`HOW-TO-INJECT.txt`](HOW-TO-INJECT.txt)
 - Source archive: [`Injections-1.2.0-source.tar.gz`](https://github.com/ashgreydeck1130-glitch/injections/releases/download/v1.2.0/Injections-1.2.0-source.tar.gz)
 - File: `Injections.jar`
-- Size: 659,688 bytes (644 KB)
-- SHA-256: `78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0`
+- Size: 661,170 bytes (646 KB)
+- SHA-256: `120ab26e1941f5d26872685af4fd49172a50fa2ea508302e48cc94b6dd5d074a`
 
 ## Run
 
-1. Start Minecraft 1.8.9 (vanilla, Forge, Prism Launcher, or Lunar Client).
+1. Start Minecraft 1.8.9 (vanilla, Forge, Prism Launcher, Legacy Launcher, or Lunar Client).
 2. Open a terminal in the folder that holds `Injections.jar`.
 3. Run `java -jar Injections.jar`.
 4. The loader scans for Minecraft 1.8.9 and injects it. Without a terminal, pick the target in the window and press **INJECT**.
 5. Press **RIGHT SHIFT** in game to open or close the ClickGUI.
+
+Legacy Launcher 1.8.9 attaches live. On Java 9+ it shows as `Legacy Launcher 1.8.9 | PID n`; with a custom Java and game folder it can show as `Minecraft 1.8.9 | PID n`, and live attach still works.
 
 For Lunar Client, the injector adds the agent to Lunar's launch settings. Start Lunar again after INJECT.
 
@@ -71,7 +73,7 @@ Windows:
 certutil -hashfile Injections.jar SHA256
 ```
 
-The hash must be `78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0`.
+The hash must be `120ab26e1941f5d26872685af4fd49172a50fa2ea508302e48cc94b6dd5d074a`.
 
 ## License
 

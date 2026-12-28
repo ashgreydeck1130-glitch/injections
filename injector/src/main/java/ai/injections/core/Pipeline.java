@@ -178,6 +178,8 @@ public final class Pipeline {
         console.log(">", "inject requested for pid " + target.pid + " (" + target.javaVersion + ")");
         if (target.prism) {
             console.log("i", "Prism Launcher target - attaching live with the normal pipeline");
+        } else if (target.legacy) {
+            console.log("i", "Legacy Launcher target - attaching live with the normal pipeline");
         }
         try {
             // 1 - resolve PID

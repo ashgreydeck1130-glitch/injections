@@ -50,24 +50,31 @@ public final class ProcessScanner {
         public final boolean lunar;
         /** Prism Launcher 1.8.9: live attach works; the picker and console name the launcher. */
         public final boolean prism;
+        /** Legacy Launcher 1.8.9: live attach works; the picker and console name the launcher. */
+        public final boolean legacy;
         /** Prism instance name when the game runs through Prism Launcher, else "". */
         public final String instance;
 
         public Target(String pid, String displayName, String javaVersion, String command) {
-            this(pid, displayName, javaVersion, command, "", false, false, "");
+            this(pid, displayName, javaVersion, command, "", false, false, "", false);
         }
 
         public Target(String pid, String displayName, String javaVersion, String command, String classPath) {
-            this(pid, displayName, javaVersion, command, classPath, false, false, "");
+            this(pid, displayName, javaVersion, command, classPath, false, false, "", false);
         }
 
         public Target(String pid, String displayName, String javaVersion, String command, String classPath,
                       boolean lunar) {
-            this(pid, displayName, javaVersion, command, classPath, lunar, false, "");
+            this(pid, displayName, javaVersion, command, classPath, lunar, false, "", false);
         }
 
         public Target(String pid, String displayName, String javaVersion, String command, String classPath,
                       boolean lunar, boolean prism, String instance) {
+            this(pid, displayName, javaVersion, command, classPath, lunar, prism, instance, false);
+        }
+
+        public Target(String pid, String displayName, String javaVersion, String command, String classPath,
+                      boolean lunar, boolean prism, String instance, boolean legacy) {
             this.pid = pid;
             this.displayName = displayName == null ? "" : displayName;
             this.javaVersion = javaVersion == null ? "" : javaVersion;
@@ -75,6 +82,7 @@ public final class ProcessScanner {
             this.classPath = classPath == null ? "" : classPath;
             this.lunar = lunar;
             this.prism = prism;
+            this.legacy = legacy && !lunar && !prism;
             this.instance = instance == null ? "" : instance;
             this.score = scoreLaunch(command, classPath, displayName);
         }
@@ -85,6 +93,9 @@ public final class ProcessScanner {
             }
             if (prism) {
                 return "Prism Launcher 1.8.9  |  PID " + pid;
+            }
+            if (legacy) {
+                return "Legacy Launcher 1.8.9  |  PID " + pid;
             }
             return "Minecraft 1.8.9  |  PID " + pid;
         }
@@ -107,6 +118,10 @@ public final class ProcessScanner {
                 if (!blank(instance)) {
                     sb.append(" (instance ").append(instance).append(")");
                 }
+                return sb.toString();
+            }
+            if (legacy) {
+                sb.append(" | Legacy Launcher");
                 return sb.toString();
             }
             String launch = launchLabel(command, classPath, displayName);
@@ -394,7 +409,10 @@ public final class ProcessScanner {
             if (compatibility.compatible) {
                 boolean prism = Attacher.looksLikePrism(properties, command, classPath, displayName);
                 String instance = prism ? Attacher.prismInstanceName(properties) : "";
-                target = new Target(pid, displayName, version, command, classPath, false, prism, instance);
+                boolean legacy = !prism && Attacher.looksLikeLegacyLauncher(properties, command, classPath,
+                        displayName);
+                target = new Target(pid, displayName, version, command, classPath, false, prism, instance,
+                        legacy);
             }
             return new Probe(pid, displayName, version, command, classPath, source,
                     compatibility.compatible, compatibility.summary, null, target);
@@ -580,6 +598,9 @@ public final class ProcessScanner {
         }
         if (all.contains("labymod")) {
             return "LabyMod wrapper";
+        }
+        if (all.contains("legacylauncher") || all.contains(".tlauncher") || all.contains("mojang_jre")) {
+            return "Legacy Launcher";
         }
         if (!blank(command)) {
             String first = command.trim();

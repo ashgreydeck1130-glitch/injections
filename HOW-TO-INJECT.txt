@@ -7,7 +7,7 @@ WHAT YOU NEED
 - Injections.jar
 
 STEP 1 - START MINECRAFT 1.8.9
-Start Minecraft 1.8.9 (vanilla, Forge, Prism Launcher, or Lunar Client).
+Start Minecraft 1.8.9 (vanilla, Forge, Prism Launcher, Legacy Launcher, or Lunar Client).
 Leave the game open at the main menu. Do not join a server yet.
 
 STEP 2 - START INJECTIONS
@@ -26,6 +26,7 @@ Option B - Window (manual inject):
 2. Select your Minecraft 1.8.9 target in the window. It shows as:
    - Minecraft 1.8.9 | PID n
    - Prism Launcher 1.8.9 | PID n
+   - Legacy Launcher 1.8.9 | PID n
    - Lunar Client 1.8.9 | PID n
 3. Click INJECT and wait for the console to say the injection is complete.
    If no target is listed, start Minecraft 1.8.9 first, then click refresh.
@@ -34,6 +35,13 @@ PRISM LAUNCHER
 1. Start your 1.8.9 instance (vanilla or Forge).
 2. Run Injections.jar and pick "Prism Launcher 1.8.9 | PID n".
 3. Click INJECT. Prism settings are not changed.
+
+LEGACY LAUNCHER
+1. Start your 1.8.9 version (vanilla or Forge).
+2. Run Injections.jar and pick "Legacy Launcher 1.8.9 | PID n".
+   With a custom Java and game folder, it can show as "Minecraft 1.8.9 | PID n".
+   Pick it and click INJECT. Legacy Launcher settings are not changed.
+3. Injections attaches live with the normal pipeline.
 
 LUNAR CLIENT
 1. Start Lunar Client 1.8.9.
