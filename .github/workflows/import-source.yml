@@ -1,0 +1,59 @@
+name: Import source
+
+on:
+  workflow_dispatch:
+    inputs:
+      archive_url:
+        description: Source archive URL
+        required: true
+        type: string
+      archive_sha256:
+        description: Source archive SHA-256
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download and verify source archive
+        env:
+          ARCHIVE_URL: ${{ inputs.archive_url }}
+          ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 6 --retry-delay 5 -o "$RUNNER_TEMP/source.tar.gz" "$ARCHIVE_URL"
+          echo "$ARCHIVE_SHA256  $RUNNER_TEMP/source.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/src"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" -C "$RUNNER_TEMP/src"
+          test -f "$RUNNER_TEMP/src/LICENSE"
+          test -f "$RUNNER_TEMP/src/build.sh"
+          test -f "$RUNNER_TEMP/src/docs/README.md"
+          test -f "$RUNNER_TEMP/src/injector/src/main/java/ai/injections/Main.java"
+          test -f "$RUNNER_TEMP/src/agent/src/main/java/ai/injections/agent/AgentMain.java"
+          cp -a "$RUNNER_TEMP/src/." .
+          chmod +x build.sh
+          cp "$RUNNER_TEMP/source.tar.gz" "$RUNNER_TEMP/Injections-1.2.0-source.tar.gz"
+
+      - name: Upload source archive to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload v1.2.0 "$RUNNER_TEMP/Injections-1.2.0-source.tar.gz" --label "Source code (tar.gz)" --clobber
+
+      - name: Commit source and remove import workflow
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/import-source.yml
+          git add -A
+          git commit -m "Publish source code under the MIT license"
+          git push
