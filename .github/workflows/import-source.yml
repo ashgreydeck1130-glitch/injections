@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release upload v1.2.0 "$RUNNER_TEMP/Injections-1.2.0-source.tar.gz" --label "Source code (tar.gz)" --clobber
+          gh release upload v1.2.0 "$RUNNER_TEMP/Injections-1.2.0-source.tar.gz" --clobber
 
       - name: Commit source and remove import workflow
         run: |
