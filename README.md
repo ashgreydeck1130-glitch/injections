@@ -8,7 +8,7 @@ Injections is a small external overlay client for Minecraft 1.8.9 on Java 8 or n
 - File: `Injections.jar`
 - Size: 659,688 bytes (644 KB)
 - SHA-256: `78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0`
-- Website: [injections-download-bs0rmo.freebuff.site](https://injections-download-bs0rmo.freebuff.site)
+- Website and full guide: [injections-download-bs0rmo.freebuff.site](https://injections-download-bs0rmo.freebuff.site)
 
 ## Run
 
@@ -44,13 +44,3 @@ certutil -hashfile Injections.jar SHA256
 ```
 
 The hash must be `78edc9910ce8a58c940b37985639082564ac49151e2c92f1eb60e9a8acdda4a0`.
-
-## Build from source
-
-The source and build scripts are in the Freebuff workspace. To build:
-
-```bash
-JAVA_HOME=/path/to/jdk8 ./build.sh
-```
-
-`build.bat` does the same on Windows. The build needs JDK 8 and internet access for the first ASM download.
